@@ -16,6 +16,128 @@ async function loadNowPlaying() {
   }
 }
 loadNowPlaying();
+let currentMovies = [];
+
+// 찜한 영화 ID 목록
+let likedIds = loadLiked();
+
+// ===== 영화 목록 불러오기 =====
+
+async function loadNowPlaying() {
+  const board = document.getElementById("board");
+
+  setState(board, "loading", "영화 목록을 불러오는 중입니다.");
+
+  try {
+    const data = await fetchJSON(
+      tmdbUrl("movie/now_playing", { region: "KR" })
+    );
+
+    currentMovies = data.results.map(toMovie);
+
+    renderCards(currentMovies);
+  } catch (err) {
+    setState(board, "error", "목록을 불러오지 못했습니다: " + err.message);
+  }
+}
+
+// ===== 검색 =====
+
+async function searchMovies(keyword) {
+  const board = document.getElementById("board");
+
+  if (keyword.trim() === "") {
+    loadNowPlaying();
+    return;
+  }
+
+  setState(board, "loading", "검색 중입니다.");
+
+  try {
+    const data = await fetchJSON(
+      tmdbUrl("search/movie", { query: keyword.trim() })
+    );
+
+    currentMovies = data.results.map(toMovie);
+
+    renderCards(currentMovies);
+  } catch (err) {
+    setState(board, "error", "검색에 실패했습니다: " + err.message);
+  }
+}
+
+// Enter를 누르면 검색
+document.getElementById("q").addEventListener("keydown", function (e) {
+  if (e.key === "Enter") {
+    searchMovies(this.value);
+  }
+});
+
+// ===== 정렬 =====
+
+function sortMovies(list, key) {
+  const sorted = [...list];
+
+  if (key === "rating") {
+    sorted.sort((a, b) => b.rating - a.rating);
+  } else if (key === "date") {
+    sorted.sort((a, b) => b.date.localeCompare(a.date));
+  } else if (key === "title") {
+    sorted.sort((a, b) => a.title.localeCompare(b.title));
+  }
+
+  return sorted;
+}
+
+// 정렬 상자를 바꾸면 다시 그림
+document.getElementById("sort").addEventListener("change", function () {
+  renderCards(currentMovies);
+});
+
+// ===== 찜 기능 =====
+
+function updateLikeCount() {
+  document.getElementById("likeCount").textContent = likedIds.length;
+}
+
+// 보드 클릭 이벤트 하나로 찜 처리
+document.getElementById("board").addEventListener("click", function (e) {
+  const button = e.target.closest(".like-button");
+
+  if (!button) {
+    return;
+  }
+
+  const id = Number(button.dataset.id);
+
+  if (likedIds.includes(id)) {
+    likedIds = likedIds.filter(function (item) {
+      return item !== id;
+    });
+  } else {
+    likedIds.push(id);
+  }
+
+  saveLiked(likedIds);
+  renderCards(currentMovies);
+});
+
+// 찜 모두 지우기
+document.getElementById("clearLikes").addEventListener("click", function () {
+  likedIds = [];
+
+  saveLiked(likedIds);
+  renderCards(currentMovies);
+});
+
+// ===== 영화 카드 그리기 =====
+
+
+
+
+
+
+
 
 // TODO 필수 1: 이 renderCards를 #3의 renderCards로 바꾸기(평점 배지, 대체 표지, ♥ 버튼. 맨 아래 바꿔야 하는 4 곳)
 // renderCards : 영화 배열 ⇒ 보드에 간단한 카드를 그림(반환값 없음). #3의 renderCards로 바꿀 자리입니다
