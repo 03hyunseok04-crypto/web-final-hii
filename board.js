@@ -20,34 +20,48 @@ loadNowPlaying();
 // TODO 필수 1: 이 renderCards를 #3의 renderCards로 바꾸기(평점 배지, 대체 표지, ♥ 버튼. 맨 아래 바꿔야 하는 4 곳)
 // renderCards : 영화 배열 ⇒ 보드에 간단한 카드를 그림(반환값 없음). #3의 renderCards로 바꿀 자리입니다
 function renderCards(list) {
-  const board = document.getElementById("board");
-  let html = "";
-  for (const m of list) {
-    // 포스터가 없으면 대체 표지(제목 첫 글자)
-    let poster = `<div class="poster-fallback">${escapeHTML(m.title[0])}</div>`;
-    if (m.poster !== null) {
-      poster = `<img class="poster" src="${posterUrl(m.poster, "w342")}" alt="${escapeHTML(m.title)} 포스터">`;
+    const board = document.querySelector(".board");
+    board.innerHTML = "";
+    for (const m of list) {
+        const card = document.createElement("article");
+        card.className = "card";
+
+        card.setAttribute("data-type", m.type);
+        card.setAttribute("data-id", m.id);
+        if (m.rating >= 8) { card.classList.add("hot"); }
+        if (!m.poster) {
+            card.classList.add("no-poster");
+        }
+
+        let posterHtml;
+        if (m.poster) {
+            posterHtml = `<img class="poster" src="${posterUrl(m.poster, "w342")}" alt="${m.title} 포스터">`;
+        } else {
+            posterHtml = `<div class="poster-fallback">${m.title[0]}</div>`;
+        }
+
+
+        card.innerHTML = `
+ ${posterHtml}
+${m.type === "boxoffice" ?
+ `<span class="rank">${m.rank}</span>` : ""}
+ <span class="badge">${m.rating}</span>
+ <div class="info">
+ <h3>${m.title}</h3>
+ <p class="year">${m.year}</p>
+ <button class="${liked.includes(m.title) ? "like liked" : "like"}" type="button" >♥</button>
+ 
+ </div>`;
+        board.appendChild(card);
     }
-    // 평가가 하나도 없는 영화(평점 0)는 숫자 대신 "평점 없음"
-    let rating = "평점 없음";
-    if (m.rating > 0) {
-      rating = m.rating.toFixed(1);
-    }
-    // 카드 전체가 상세로 가는 링크(detail.html?id=영화번호).
-    // ♥ 버튼은 이 링크 안에 넣지 말고, #3처럼 <article> 카드와 location.href로 바꾼 뒤에 넣습니다
-    html += `
-      <a class="card" href="detail.html?id=${m.id}">
-        ${poster}
-        <span class="badge">${rating}</span>
-        <h2>${escapeHTML(m.title)}</h2>
-        <p class="year">${m.year || "개봉일 미정"}</p>
-      </a>`;
-  }
-  board.innerHTML = html;
-  if (list.length === 0) {
-    setState(board, "empty", "조건에 맞는 영화가 없습니다.");
-  }
+    document.getElementById("likeCount").textContent = liked.length;
+    document.getElementById("count").textContent = list.length + "편";
+
+
+
+    if (list.length === 0) { board.classList.add("is-empty"); } else { board.classList.remove("is-empty"); }
 }
+
 
 // TODO 필수 2: 검색창에서 Enter를 치면 tmdbUrl("search/movie", { query: 검색어 })로 다시 불러와 그리기
 // TODO 필수 3: #2의 sortBy와 #3의 getView로 정렬 2가지 이상(검색 결과에도 적용)
