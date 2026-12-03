@@ -4,18 +4,66 @@
    생성형 AI 사용 기록: 없음 / 있으면 README.md의 생성형 AI 사용 내역에 */
 
 // board.js : 상영 중 목록 불러오기(기본형)
+let shown = [];                        
+
+
+
+
+
 async function loadNowPlaying() {
   const board = document.getElementById("board");
   setState(board, "loading", "영화 목록을 불러오는 중입니다.");
   try {
     const data = await fetchJSON(tmdbUrl("movie/now_playing", { region: "KR" }));
     setState(board, "done", "");
-    renderCards(data.results.map(toMovie));   // 0건이면 #3의 빈 결과 문구
+    shown = data.results.map(toMovie);        
+    renderCards(shown);   // 0건이면 #3의 빈 결과 문구
   } catch (err) {
     setState(board, "error", "목록을 불러오지 못했습니다(" + err.message + ")");
   }
 }
 loadNowPlaying();
+
+
+
+
+
+
+function sortBy(list, key, desc = false) {
+    const sign = desc ? -1 : 1;
+
+    return [...list].sort((a, b) => {
+        if (typeof a[key] === "string") {
+            return sign * a[key].localeCompare(b[key]);
+        } else {
+            return sign * (a[key] - b[key]);
+        }
+    });
+}
+
+
+
+
+
+document.getElementById("board").addEventListener("click", (e) => {
+    const card = e.target.closest(".card");
+    if (!card) return;
+    const id = Number(card.getAttribute("data-id"));
+     console.log(id, typeof id);
+    if (e.target.closest(".like")) {
+        const liked = loadLiked();
+        const i = liked.indexOf(id);
+        if (i === -1) {
+            liked.push(id)
+        } else {
+            liked.splice(i, 1)
+        }
+        saveLiked(liked);
+        renderCards(shown);
+        return;
+    }
+    location.href = `detail.html?id=${id}`;
+});
 
 
 
