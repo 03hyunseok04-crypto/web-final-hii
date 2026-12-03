@@ -21,6 +21,7 @@ loadNowPlaying();
 // renderCards : 영화 배열 ⇒ 보드에 간단한 카드를 그림(반환값 없음). #3의 renderCards로 바꿀 자리입니다
 function renderCards(list) {
     const board = document.querySelector(".board");
+    const liked = loadliked();
     board.innerHTML = "";
     for (const m of list) {
         const card = document.createElement("article");
@@ -49,7 +50,7 @@ ${m.type === "boxoffice" ?
  <div class="info">
  <h3>${m.title}</h3>
  <p class="year">${m.year}</p>
- <button class="${liked.includes(m.title) ? "like liked" : "like"}" type="button" >♥</button>
+ <button class="${liked.includes(m.id) ? "like liked" : "like"}" type="button" >♥</button>
  
  </div>`;
         board.appendChild(card);
