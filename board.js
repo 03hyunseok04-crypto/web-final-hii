@@ -1,4 +1,4 @@
-/* 페이지: 보드(index.html)   만든 사람: 이름(GitHub 아이디)
+/* 페이지: 보드(index.html)   만든 사람: lehai26(https://github.com/Lehai26/web-final)
    맡은 기능: 필수 1 실시간 목록, 2 요청을 바꾸는 검색, 3 정렬 2가지, 5 찜과 찜 모두 지우기
    수업 밖 문법: 없음(있으면 그 줄 위에 // 출처: 주석)
    생성형 AI 사용 기록: 없음 / 있으면 README.md의 생성형 AI 사용 내역에 */
@@ -51,7 +51,7 @@ document.getElementById("board").addEventListener("click", (e) => {
     const card = e.target.closest(".card");
     if (!card) return;
     const id = Number(card.getAttribute("data-id"));
-     console.log(id, typeof id);
+     
     if (e.target.closest(".like")) {
         const liked = loadLiked();
         const i = liked.indexOf(id);
@@ -91,19 +91,22 @@ function renderCards(list) {
 
         let posterHtml;
         if (m.poster) {
-            posterHtml = `<img class="poster" src="${posterUrl(m.poster, "w342")}" alt="${m.title} 포스터">`;
+            posterHtml = `<img class="poster" src="${posterUrl(m.poster, "w342")}" alt="${escapeHTML(m.title)} 포스터">`;
         } else {
-            posterHtml = `<div class="poster-fallback">${m.title[0]}</div>`;
+            posterHtml = `<div class="poster-fallback">${escapeHTML(m.title[0])}</div>`;
         }
 
-
+let rating = "평점 없음";
+if (m.rating > 0) {
+  rating = m.rating.toFixed(1);
+}
         card.innerHTML = `
  ${posterHtml}
 ${m.type === "boxoffice" ?
  `<span class="rank">${m.rank}</span>` : ""}
- <span class="badge">${m.rating}</span>
+ <span class="badge">${rating}</span>
  <div class="info">
- <h3>${m.title}</h3>
+ <h3>${escapeHTML(m.title)}</h3>
  <p class="year">${m.year}</p>
  <button class="${liked.includes(m.id) ? "like liked" : "like"}" type="button" >♥</button>
  
@@ -111,13 +114,23 @@ ${m.type === "boxoffice" ?
         board.appendChild(card);
     }
     document.getElementById("likeCount").textContent = liked.length;
-    document.getElementById("count").textContent = list.length + "편";
+    document.getElementById("count").textContent = list.length + "";
 
 
 
     if (list.length === 0) { board.classList.add("is-empty"); } else { board.classList.remove("is-empty"); }
 }
 
+
+document.getElementById("sort").addEventListener("change", () => {const key = document.getElementById("sort").value;   
+    shown = sortBy(shown, key, key !== "title");          
+    renderCards(shown);
+    
+});
+document.getElementById("clearLikes").addEventListener("click", function() {
+    saveLiked([]);
+   renderCards(shown);
+});
 
 // TODO 필수 2: 검색창에서 Enter를 치면 tmdbUrl("search/movie", { query: 검색어 })로 다시 불러와 그리기
 // TODO 필수 3: #2의 sortBy와 #3의 getView로 정렬 2가지 이상(검색 결과에도 적용)
