@@ -16,7 +16,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- TODO 기획서 0: title의 "내 사이트 이름"을 내 사이트 이름으로 바꾸기 -->
-  <title>기획서 : 내 사이트 이름</title>
+  <title>기획서 : 하이 영화 플러스원</title>
   <style>
     /* 기획서 양식 스타일 : 12주차 4차시 27장 예시와 같은 모양. 바꿔도 됩니다 */
     :root { --deep: #1f3a68;
@@ -104,17 +104,17 @@
   <header>
     <h1>기말 프로젝트 기획서</h1>
    
-    <p>/https://lehai26.github.io/web-final/plan/</p>
+    <p>https://lehai26.github.io/web-final/plan/</p>
   </header>
 
   <div class="grid">
     <section id="s1">
-      <h2>1.레탄하이, lehai26, 사이트 이름</h2>
+      <h2>1.이름, GitHub 아이디, 사이트 이름</h2>
     
       <ul>
         <li>이름 : 레탄하이</li>
         <li>GitHub 아이디 : lehai26</li>
-        <li>사이트 이름 : <span class="todo">TODO 사이트 이름(예: 주말 영화 서랍)</span></li>
+        <li>사이트 이름 :하이 영화 플러스원</li>
       </ul>
     </section>
 
@@ -131,8 +131,8 @@
 
     <section id="s3" class="wide">
       <!-- TODO 기획서 3: 플러스원 페이지 이름, 한 줄 소개, 쓰는 API 표 -->
-      <h2>3. 플러스원 페이지 : <span class="todo">TODO 페이지 이름</span></h2>
-      <p><span class="todo">TODO 한 줄 소개(이 페이지에서 무엇을 할 수 있는지)</span></p>
+      <h2>3. 플러스원 페이지 :대전 학생 식당 플러스원</h2>
+      <p>대전에 거주하는 학생과 외국인이 식당 이름과 지역별 검색으로 맛집을 찾고, 식당 정보를 확인하거나 마음에 드는 식당을 즐겨찾기에 저장할 수 있는 페이지입니다.</p>
       <div class="tbl">
         <table>
           <thead>
@@ -142,11 +142,11 @@
           <!-- TODO 기획서 3: API 한 개 = tr 한 줄. 두 개 이상이면 이 tr을 복사해 늘림 -->
           <!-- 대표 요청 주소의 키 자리는 대문자 KEY. 키 발급 상태는 받음, 신청함(승인 대기), 필요 없음(키 없는 보조 API) 중 하나 -->
           <tr>
-            <td><span class="todo">TODO API 이름</span></td>
-            <td><span class="todo">TODO 제공기관</span></td>
-            <td><code><span class="todo">TODO https://...KEY...</span></code></td>
-            <td><code><span class="todo">TODO 예: FOOD_KEY</span></code></td>
-            <td><span class="todo">TODO 받음 / 신청함(승인 대기)</span></td>
+            <td>한국관광공사_국문 관광정보 서비스_GW</td>
+            <td>한국관광공사</td>
+            <td><code>https://apis.data.go.kr/B551011/KorService2/areaBasedList2?serviceKey=KEY&MobileOS=ETC&MobileApp=webfinal&_type=json&contentTypeId=39&lDongRegnCd=30&numOfRows=10&pageNo=1&arrange=Q</code></td>
+            <td><code>DATA_GO_KR_KEY</code></td>
+            <td>받음 </td>
           </tr>
           </tbody>
         </table>
@@ -155,19 +155,19 @@
 
     <section id="s4">
       <h2>4. 주소창 호출 결과</h2>
-      <!-- TODO 기획서 4: 주소창에서 대표 요청 주소를 부른 화면을 캡처해 plan 폴더에 call.png로 저장 -->
+      
       <figure>
         <div class="shot">
-          <!-- TODO 기획서 4: 주소 줄에는 내가 부른 주소를 쓰되 키 자리는 KEY -->
-          <div class="bar"><span class="todo">TODO 부른 주소(키 자리는 KEY)</span></div>
+         
+          <div class="bar">https://apis.data.go.kr/B551011/KorService2/areaBasedList2?serviceKey=KEY&amp;MobileOS=ETC&amp;MobileApp=webfinal&amp;_type=json&amp;contentTypeId=39&amp;lDongRegnCd=30&amp;numOfRows=10&amp;pageNo=1&amp;arrange=Q</div>
           <img src="call.png" alt="주소창 호출 결과">
         </div>
-        <figcaption>call.png : <span class="todo">TODO 응답에서 무엇이 보이는지 한 줄(예: COOKRCP01.row에 레시피 5건)</span></figcaption>
+        <figcaption>call.png :response.body.items.item에 대전 음식점 10건</figcaption>
       </figure>
       <!-- TODO 기획서 4: 안내문 9.5절 카탈로그 밖 API를 쓸 때만 아래 figure를 남기고 console.png를 넣음. 카탈로그 안 API만 쓰면 아래 figure를 통째로 지움 -->
       <figure>
         <img src="console.png" alt="콘솔 fetch 성공 화면">
-        <figcaption>console.png : <span class="todo">TODO 카탈로그 밖 API일 때만, 개발자 도구 Console에서 fetch로 부른 응답이 빨간 오류 없이 보이는 화면</span></figcaption>
+        <figcaption>console.png : fetch 호출 성공(resultCode '0000', OK), 총 351건 중 3건 응답 확인.</figcaption>
       </figure>
     </section>
 
