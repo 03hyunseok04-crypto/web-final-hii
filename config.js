@@ -8,7 +8,7 @@ const CONFIG = {
      { id: "quangkhai030215", name: "영화" },
     { id: "faraaaway", name: "영화 ost 찾기" } ,
     { id: "bowmouse", name: "무비 앤 북" },
-    { id: "hywoo325", name: "대전 탐방" },
-    { id: "hagg0707", name: "나만의 책장" }
+    { id: "hywoo325", name: "대전 탐방" }
+  
   ]
 };
