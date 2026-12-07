@@ -7,8 +7,6 @@
 const BASE = "https://apis.data.go.kr/B551011/KorService2/";
 const result = document.getElementById("result");
 
-// ===================== 1. 주소 조립 =====================
-// 키는 Encoding 키 그대로 붙이고, 입력값은 encodeURIComponent로 감쌉니다.
 function buildUrl(operation, params) {
   const key = getKey("DATA_GO_KR_KEY");
   let url = BASE + operation + "?serviceKey=" + key +
@@ -19,12 +17,12 @@ function buildUrl(operation, params) {
   return url;
 }
 
-// ===================== 2~3. 불러오기 + 응답 경로 찾기 =====================
+
 async function fetchItems(operation, params) {
   const data = await fetchJSON(buildUrl(operation, params));
   // console.log(data);  // 응답 구조 확인용
   const items = data?.response?.body?.items?.item ?? [];
-  return Array.isArray(items) ? items : [items]; // 결과가 1건이면 배열이 아니라 객체로 옴
+  return Array.isArray(items) ? items : [items]; 
 }
 
 function mapItem(item) {
@@ -272,7 +270,7 @@ $("reviewForm").addEventListener("submit", (e) => {
   $("formMsg").textContent = "리뷰가 등록되었습니다!";
 });
 
-// ===================== 검색 / 필터 이벤트 =====================
+
 $("searchForm").addEventListener("submit", (e) => {
   e.preventDefault();
   loadPlusOne($("q").value.trim());
