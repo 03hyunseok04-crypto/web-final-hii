@@ -86,31 +86,26 @@ async function loadPlusOne(keyword = "") {
   result.innerHTML = "";
 
   try {
+    // 지역은 API에 areaCode로 보냄 → 40개 안에 없던 지역(예: 대전)도 검색됨
+    const params = { numOfRows: 40, pageNo: 1, arrange: "Q" }; // Q: 이미지 있는 것 우선
+    const areaCode = $("regionFilter").value;
+    if (areaCode) params.areaCode = areaCode;
+
     const items = keyword
-      ? await fetchItems("searchKeyword2", { keyword, numOfRows: 40, pageNo: 1 })
-      : await fetchItems("areaBasedList2", { numOfRows: 40, pageNo: 1, arrange: "Q" }); // Q: 이미지 있는 것 우선
+      ? await fetchItems("searchKeyword2", { ...params, keyword })
+      : await fetchItems("areaBasedList2", params);
     restaurants = items.map(mapItem);
-    buildRegionOptions();
     render();
   } catch (err) {
     setState(result, "error", "불러오지 못했습니다(" + err.message + ")");
   }
 }
 
-function buildRegionOptions() {
-  const prev = $("regionFilter").value;
-  const select = $("regionFilter");
-  select.length = 1; // "전체"만 남김
-  [...new Set(restaurants.map((r) => r.region))].sort().forEach((v) => select.add(new Option(v, v)));
-  select.value = [...select.options].some((o) => o.value === prev) ? prev : "all";
-}
-
 // ===================== 4. 화면에 넣기 =====================
 function getFiltered() {
-  const region = $("regionFilter").value;
+  // 지역은 API에서 이미 걸러서 옴 → 여기서는 평점만 거름
   const minR = parseFloat($("ratingFilter").value);
-  const list = restaurants.filter((r) =>
-    (region === "all" || r.region === region) && avgRating(r) >= minR);
+  const list = restaurants.filter((r) => avgRating(r) >= minR);
 
   const sorters = {
     default: () => 0,
@@ -292,17 +287,21 @@ $("searchForm").addEventListener("submit", (e) => {
   $("popularTags").appendChild(b);
 });
 
-["regionFilter", "sortSelect"].forEach((id) => $(id).addEventListener("change", render));
+// 지역을 바꾸면 API를 다시 부름 (현재 검색어 유지)
+$("regionFilter").addEventListener("change", () => loadPlusOne($("q").value.trim()));
+$("sortSelect").addEventListener("change", render);
 $("ratingFilter").addEventListener("input", () => {
   $("ratingValue").textContent = Number($("ratingFilter").value).toFixed(1);
   render();
 });
 $("resetBtn").addEventListener("click", () => {
-  $("regionFilter").value = "all";
+  const regionChanged = $("regionFilter").value !== "";
+  $("regionFilter").value = "";
   $("ratingFilter").value = 0;
   $("ratingValue").textContent = "0.0";
   $("sortSelect").value = "default";
-  render();
+  if (regionChanged) loadPlusOne($("q").value.trim());
+  else render();
 });
 
 loadPlusOne();
